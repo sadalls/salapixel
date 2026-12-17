@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercadinho da Esquina | Pedido pelo WhatsApp e entrega no bairro</title>
+<meta name="description" content="Faça seu pedido pelo WhatsApp e receba em casa. Modelo de landing page da Sala Pixel para comércios locais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Troque as cores aqui para adaptar à marca do cliente */
+:root{--cor:#e2532d;--cor2:#ffcf4a;--fundo:#fffaf2;--branco:#fff;--tinta:#22201c;--mut:#6a645b;--linha:#efe5d4;--verde:#25d366}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:17px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.marca,.btn{font-family:'Baloo 2','DM Sans',sans-serif}
+h1{font-size:clamp(36px,6.5vw,60px);line-height:1.02;margin:0 0 14px}
+h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;margin:0 0 10px}
+h3{font-size:21px;margin:0 0 4px;line-height:1.2}
+a{color:inherit}
+.in{max-width:1100px;margin:0 auto;padding:0 16px}
+.aviso{background:var(--tinta);color:#fff;text-align:center;font-size:14px;padding:6px 12px}
+nav{position:sticky;top:0;z-index:5;background:var(--branco);border-bottom:1px solid var(--linha)}
+nav .in{display:flex;align-items:center;gap:16px;min-height:60px}
+.marca{font-size:24px;font-weight:800;text-decoration:none;display:flex;align-items:center;gap:8px;color:var(--cor)}
+.marca i{width:28px;height:28px;border-radius:8px;background:var(--cor2);border:3px solid var(--cor)}
+nav .lk{margin-left:auto;display:flex;gap:18px}
+nav .lk a{text-decoration:none;color:var(--mut)}
+nav .lk a:hover{color:var(--tinta);text-decoration:underline}
+@media(max-width:640px){nav .lk{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 22px;border-radius:999px;background:var(--cor);color:#fff;text-decoration:none;font-size:19px;font-weight:800;border:0;cursor:pointer}
+.btn.zap{background:var(--verde);color:#08361b}
+.btn.claro{background:var(--branco);color:var(--tinta);border:2px solid var(--linha)}
+.btn:hover{filter:brightness(1.06)}
+:focus-visible{outline:3px solid var(--cor);outline-offset:3px}
+.hero{padding:56px 0 64px;background:radial-gradient(circle at 85% 20%,var(--cor2) 0 140px,transparent 141px),var(--fundo)}
+.hero .in{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.hero .in{grid-template-columns:7fr 5fr}}
+.hero p{font-size:19px;color:var(--mut);max-width:30em;margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.vitrine{aspect-ratio:4/3;border-radius:20px;background:var(--branco);border:2px dashed var(--linha);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:20px;box-shadow:0 14px 30px rgba(0,0,0,.08)}
+.faixa{background:var(--cor);color:#fff;padding:18px 0}
+.faixa .in{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));text-align:center;font-weight:700}
+section{padding:64px 0}
+.alt{background:var(--branco)}
+.intro{color:var(--mut);max-width:36em;margin:0 0 28px}
+.passos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));list-style:none;padding:0;margin:0}
+.passos li{background:var(--fundo);border-radius:16px;padding:20px}
+.passos .n{display:inline-flex;width:40px;height:40px;border-radius:50%;background:var(--cor2);align-items:center;justify-content:center;font:800 20px 'Baloo 2',sans-serif;margin-bottom:8px}
+.passos p{margin:0;color:var(--mut)}
+.ofertas{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.oferta{background:var(--branco);border:1px solid var(--linha);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.oferta .img{aspect-ratio:4/3;border-radius:12px;background:var(--fundo);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
+.oferta .de{color:var(--mut);text-decoration:line-through;font-size:14px}
+.oferta .por{font:800 28px 'Baloo 2',sans-serif;color:var(--cor);line-height:1}
+.oferta .btn{min-height:44px;font-size:17px;margin-top:auto}
+.info{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.horas{width:100%;border-collapse:collapse}
+.horas td{padding:8px 0;border-bottom:1px solid var(--linha)}
+.horas td+td{text-align:right;font-weight:700}
+.mapa{min-height:240px;border-radius:16px;background:var(--fundo);display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:16px;border:2px dashed var(--linha)}
+details{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0;color:var(--mut)}
+.final{background:var(--cor);color:#fff;text-align:center}
+.final p{margin:0 auto 22px;max-width:30em;opacity:.92}
+footer{background:var(--tinta);color:#bbb;font-size:14px;padding:22px 0;text-align:center}
+.flutua{position:fixed;right:16px;bottom:16px;z-index:9;width:60px;height:60px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.flutua svg{width:32px;height:32px}
+</style>
+</head>
+<body>
+<div class="aviso">Modelo de demonstração da Sala Pixel. Nome, preços, endereço e telefone são exemplos.</div>
+
+<nav><div class="in">
+  <a class="marca" href="#topo"><i aria-hidden="true"></i>Mercadinho da Esquina</a>
+  <div class="lk"><a href="#como">Como pedir</a><a href="#ofertas">Ofertas</a><a href="#onde">Onde fica</a></div>
+</div></nav>
+
+<header class="hero" id="topo"><div class="in">
+  <div>
+    <h1>Do balcão para a sua porta</h1>
+    <p>Mande a lista pelo WhatsApp e receba em casa no mesmo dia. Entrega grátis no bairro em compras acima de R$ 80.</p>
+    <div class="cta">
+      <a class="btn zap" data-zap="Olá! Quero fazer um pedido." href="#">Pedir pelo WhatsApp</a>
+      <a class="btn claro" href="#ofertas">Ver ofertas da semana</a>
+    </div>
+  </div>
+  <div class="vitrine">Foto da fachada ou do balcão<br>(troque por uma foto real da loja)</div>
+</div></header>
+
+<div class="faixa"><div class="in">
+  <div>Entrega em até 2 horas</div><div>Pix, cartão e fiado cadastrado</div><div>Atendimento de quem é do bairro</div>
+</div></div>
+
+<section class="alt" id="como"><div class="in">
+  <h2>Como pedir</h2>
+  <p class="intro">Sem aplicativo, sem cadastro. Do jeito que você já conversa com a gente.</p>
+  <ol class="passos">
+    <li><span class="n">1</span><h3>Mande a lista</h3><p>Escreva ou mande foto da lista no WhatsApp.</p></li>
+    <li><span class="n">2</span><h3>Confirme o total</h3><p>A gente separa, confere os preços e manda o valor.</p></li>
+    <li><span class="n">3</span><h3>Receba em casa</h3><p>Pague na entrega com Pix ou cartão.</p></li>
+  </ol>
+</div></section>
+
+<section id="ofertas"><div class="in">
+  <h2>Ofertas da semana</h2>
+  <p class="intro">Válidas enquanto durarem os estoques. Toque em uma oferta para pedir.</p>
+  <div class="ofertas">
+    <div class="oferta"><div class="img">Foto do produto</div><h3>Café 500 g</h3><span class="de">R$ 24,90</span><span class="por">R$ 19,90</span><a class="btn" data-zap="Olá! Quero a oferta do café 500 g." href="#">Quero</a></div>
+    <div class="oferta"><div class="img">Foto do produto</div><h3>Pão francês (kg)</h3><span class="de">R$ 16,90</span><span class="por">R$ 13,90</span><a class="btn" data-zap="Olá! Quero pão francês." href="#">Quero</a></div>
+    <div class="oferta"><div class="img">Foto do produto</div><h3>Kit limpeza</h3><span class="de">R$ 39,90</span><span class="por">R$ 29,90</span><a class="btn" data-zap="Olá! Quero o kit limpeza." href="#">Quero</a></div>
+    <div class="oferta"><div class="img">Foto do produto</div><h3>Frutas da estação (kg)</h3><span class="de">R$ 9,90</span><span class="por">R$ 6,90</span><a class="btn" data-zap="Olá! Quero frutas da estação." href="#">Quero</a></div>
+  </div>
+</div></section>
+
+<section class="alt" id="onde"><div class="in info">
+  <div>
+    <h2>Onde fica</h2>
+    <p>Rua Exemplo, 456, Centro<br>Sua Cidade, UF</p>
+    <table class="horas"><tbody>
+      <tr><td>Segunda a sábado</td><td>7h às 21h</td></tr>
+      <tr><td>Domingo e feriados</td><td>7h às 13h</td></tr>
+    </tbody></table>
+    <p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Rua%20Exemplo%20456" target="_blank" rel="noopener">Abrir no mapa</a></p>
+  </div>
+  <div class="mapa">Espaço para o mapa do Google<br>(cole aqui o código de incorporação)</div>
+</div></section>
+
+<section><div class="in">
+  <h2>Dúvidas</h2>
+  <details><summary>Até onde vocês entregam?</summary><p>No Centro e nos bairros vizinhos. Fora disso, consulte pelo WhatsApp.</p></details>
+  <details><summary>Tem pedido mínimo?</summary><p>Não. Abaixo de R$ 80 a entrega custa R$ 5.</p></details>
+  <details><summary>Posso retirar na loja?</summary><p>Pode. Peça pelo WhatsApp e retire sem fila no balcão.</p></details>
+</div></section>
+
+<section class="final"><div class="in">
+  <h2>Bateu a vontade? A gente leva.</h2>
+  <p>Faça seu pedido agora pelo WhatsApp.</p>
+  <a class="btn zap" data-zap="Olá! Quero fazer um pedido." href="#">Pedir agora</a>
+</div></section>
+
+<footer>Mercadinho da Esquina · CNPJ 00.000.000/0001-00 · Página feita pela Sala Pixel</footer>
+
+<a class="flutua" data-zap="Olá! Vim pelo site." href="#" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script>
+// Troque pelo WhatsApp do cliente: 55 + DDD + número, só dígitos.
+var WHATSAPP = '5500000000000';
+document.querySelectorAll('[data-zap]').forEach(function (a) {
+  a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(a.getAttribute('data-zap'));
+  a.target = '_blank';
+  a.rel = 'noopener';
+});
+</script>
+</body>
+</html>
