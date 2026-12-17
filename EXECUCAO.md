@@ -25,6 +25,14 @@ Cada pedido é uma Issue neste repositório com as etiquetas `sala`, `executar` 
 6. Na issue: troque `fazendo` por `para-aprovar` e comente um resumo curto com o link do PR. O cartão vai para "Em revisão" na sala.
 7. Se não der para fazer (pedido confuso, falta acesso, custo), não invente: comente na issue o que falta, troque `fazendo` por `para-aprovar` e não abra PR.
 
+## Espelhar no app da sala (se der)
+
+A sala também existe como app (artifact do Claude, slug `cc6debb1-b1de-4fab-8c48-4eb807029527`), que não consegue ler o GitHub sozinho. Se você tiver as ferramentas `db_list` e `db_write` de artifacts, mantenha a coleção `tasks` desse artifact em dia. Se não tiver, pule esta parte sem erro.
+
+- Para cada issue com a etiqueta `sala`, escreva (merge) o documento `tasks/gh<número>` com `{t: título, a: id do agente, c: coluna, ord: número da issue, gh: número, url: link da issue}`. Coluna: `todo` (executar), `doing` (fazendo), `review` (para-aprovar), `done` (fechada como concluída). Issue fechada como "not planned": apague o documento.
+- Se existir um documento sem `gh`, com `c: todo` e o mesmo título da issue, apague-o: era o cartão de planejamento que virou pedido.
+- Faça isso no passo 2 (depois de trocar a etiqueta) e de novo no passo 6.
+
 ## Depois
 
 - O CEO aprova fazendo merge do PR. A issue fecha sozinha e o cartão vai para "Pronto".

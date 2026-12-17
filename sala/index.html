@@ -127,7 +127,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 16px 28px;color:#bfe3de;font-siz
     <div class="pbody" id="pb"></div>
   </aside>
 </div>
-<footer><a href="../" style="color:#fff">Voltar ao site</a> · Fase 4: o mural mostra as tarefas reais do time, direto do GitHub. Cada tarefa nova vira um pedido que o time executa sozinho e entrega para você aprovar.</footer>
+<footer><a href="https://sadalls.github.io/salapixel/" target="_blank" rel="noopener" style="color:#fff">Voltar ao site</a> · Fase 4: o mural mostra as tarefas reais do time, direto do GitHub. Cada tarefa nova vira um pedido que o time executa sozinho e entrega para você aprovar.</footer>
 
 <script>
 {
@@ -517,13 +517,15 @@ function card(t){
   const a=byId[t.a],i=COLS.findIndex(c=>c[0]===t.c),col=COLS[i][2];
   let bs='';
   if(GH){bs=t.c==='review'?`<a class="ib ok" href="${esc(t.url)}" target="_blank" rel="noopener" title="Ver a entrega e aprovar no GitHub">Ver e aprovar</a>`:`<a class="ib" href="${esc(t.url)}" target="_blank" rel="noopener" title="Abrir no GitHub">#${t.id}</a>`}
+  else if(t.gh&&/^https:\/\//.test(t.url||'')){bs=t.c==='review'?`<a class="ib ok" href="${esc(t.url)}" target="_blank" rel="noopener" title="Ver a entrega e aprovar no GitHub">Ver e aprovar</a>`:`<a class="ib" href="${esc(t.url)}" target="_blank" rel="noopener" title="Abrir no GitHub">#${esc(t.gh)}</a>`}
   else if(t.c==='review')bs=`<button class="ib ok" data-act="aprovar" data-id="${t.id}" title="Aprovar">Aprovar</button><button class="ib no" data-act="ajuste" data-id="${t.id}" title="Pedir ajuste">Ajustar</button>`;
   else bs=`${i>0?`<button class="ib" data-act="mv" data-d="-1" data-id="${t.id}" aria-label="Voltar coluna">◀</button>`:''}${i<3?`<button class="ib" data-act="mv" data-d="1" data-id="${t.id}" aria-label="Avançar coluna">▶</button>`:''}`;
-  if(!GH)bs+=`<button class="ib" data-act="del" data-id="${t.id}" aria-label="Apagar tarefa">✕</button>`;
+  if(!GH&&!t.gh&&t.c==='todo'&&DB)bs=`<a class="ib ok" href="${esc(issueUrl(t.t,t.a))}" target="_blank" rel="noopener" title="Pedir ao time que execute esta tarefa (abre no GitHub)">Executar</a>`+bs;
+  if(!GH&&!t.gh)bs+=`<button class="ib" data-act="del" data-id="${t.id}" aria-label="Apagar tarefa">✕</button>`;
   return `<div class="card" style="border-left-color:${col}"><div class="t">${esc(t.t)}</div><div class="m"><button class="chip" style="background:${a.shirt};color:${['#2d3142','#6c4ab6','#1d4e89','#2a9d8f'].includes(a.shirt)?'#fff':'#1f1b16'};cursor:pointer" data-act="open" data-id="${a.id}">${esc(a.nome)}</button><span class="bs">${bs}</span></div></div>`;
 }
 function vMural(){
-  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':GH?'Mural ao vivo do GitHub: cada tarefa nova vira um pedido que o time executa sozinho. Quando a entrega estiver pronta, ela vai para Em revisão e você aprova no GitHub.':DB?'Mural ao vivo: mostra o trabalho real do time e fica salvo para todo mundo que abre a sala.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
+  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':GH?'Mural ao vivo do GitHub: cada tarefa nova vira um pedido que o time executa sozinho. Quando a entrega estiver pronta, ela vai para Em revisão e você aprova no GitHub.':DB?'Mural ao vivo. Para o time fazer de verdade, clique em Executar no cartão: o pedido abre no GitHub, você confirma e o cartão anda sozinho até Em revisão.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
   <form class="add" id="fAdd"><input type="text" id="nt" placeholder="Nova tarefa (ex.: criar a página inicial)" maxlength="80" required aria-label="Nova tarefa"><div class="ln"><select class="f" id="na" aria-label="Responsável">${agOpts('diretor')}</select><button class="btn sm" type="submit">${GH?'Pedir ao time':'Adicionar'}</button></div>${GH?'<textarea class="f" id="nd" rows="2" maxlength="1500" placeholder="Detalhes (opcional): o que você espera receber" aria-label="Detalhes da tarefa" style="width:100%;margin-top:6px"></textarea>':''}</form>
   ${COLS.map(([k,l])=>{const ts=S.tasks.filter(t=>t.c===k);return `<div class="col"><h3><span>${l}</span><span class="mut">${ts.length}</span></h3>${ts.map(card).join('')||'<p class="mut">Nada aqui.</p>'}</div>`}).join('')}`;
 }
@@ -591,11 +593,13 @@ function initGH(){
   ghLoad(true).then(()=>{if(GH){clearInterval(ghTimer);ghTimer=setInterval(()=>ghLoad(false),60000)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GH)ghLoad(false)});
 }
-function openIssue(t,a,det){
-  const ag=byId[a];
+function issueUrl(t,a,det){
+  const ag=byId[a]||byId.diretor;
   const body='Pedido feito na sala para **'+ag.nome+'**.\n\n'+(det?det.trim()+'\n\n':'')+'Descreva aqui o que você espera receber, se quiser. Quando confirmar, o time começa a trabalhar sozinho e devolve um PR para você aprovar.';
-  const u='https://github.com/'+REPO+'/issues/new?'+new URLSearchParams({title:t,body,labels:'sala,executar,agente:'+a}).toString();
-  window.open(u,'_blank','noopener');
+  return 'https://github.com/'+REPO+'/issues/new?'+new URLSearchParams({title:t,body,labels:'sala,executar,agente:'+ag.id}).toString();
+}
+function openIssue(t,a,det){
+  window.open(issueUrl(t,a,det),'_blank','noopener');
   dbNote='Abri o pedido no GitHub numa nova aba. Confirme lá em "Create" e ele aparece aqui em até 1 minuto.';renderPanel();
 }
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
