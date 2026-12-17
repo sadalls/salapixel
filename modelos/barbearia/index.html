@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbearia do Bairro | Corte e barba com hora marcada</title>
+<meta name="description" content="Corte, barba e acabamento com hora marcada pelo WhatsApp. Modelo de landing page da Sala Pixel para barbearias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Troque as cores aqui para adaptar à marca do cliente */
+:root{--fundo:#111;--fundo2:#1b1b1b;--papel:#f6f1e7;--tinta:#1d1a16;--mut:#6b645a;--ouro:#d9a441;--verde:#25d366;--borda:#2b2b2b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.marca,.btn{font-family:'Oswald','DM Sans',sans-serif;letter-spacing:.02em}
+h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 16px;text-transform:uppercase}
+h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;margin:0 0 10px;text-transform:uppercase}
+h3{font-size:20px;margin:0 0 4px}
+a{color:inherit}
+.in{max-width:1100px;margin:0 auto;padding:0 16px}
+.aviso{background:var(--ouro);color:#111;text-align:center;font-size:14px;padding:6px 12px}
+nav{position:sticky;top:0;z-index:5;background:var(--fundo);color:#fff;border-bottom:3px solid var(--ouro)}
+nav .in{display:flex;align-items:center;gap:16px;min-height:60px}
+.marca{font-size:22px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px}
+.poste{width:14px;height:30px;border-radius:7px;background:repeating-linear-gradient(135deg,#c8102e 0 6px,#fff 6px 12px,#1f4e9c 12px 18px,#fff 18px 24px);border:2px solid #fff}
+nav .lk{margin-left:auto;display:flex;gap:18px}
+nav .lk a{text-decoration:none;color:#ddd}
+nav .lk a:hover{color:#fff;text-decoration:underline}
+@media(max-width:640px){nav .lk{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border-radius:6px;background:var(--ouro);color:#111;text-decoration:none;font-size:19px;font-weight:700;text-transform:uppercase;border:0;cursor:pointer}
+.btn.zap{background:var(--verde);color:#08361b}
+.btn.vazado{background:transparent;color:#fff;border:2px solid #fff}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+.hero{background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.85)),repeating-linear-gradient(45deg,#1a1a1a 0 18px,#151515 18px 36px);color:#fff;padding:72px 0 80px}
+.hero p{font-size:19px;color:#d8d2c6;max-width:32em;margin:0 0 26px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.selos{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font-size:15px;color:#cfc8ba}
+.selos b{color:var(--ouro);font-size:20px;display:block;font-family:'Oswald',sans-serif}
+section{padding:64px 0}
+.alt{background:#fff}
+.intro{color:var(--mut);max-width:36em;margin:0 0 28px}
+.precos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.item{background:#fff;border:2px solid #e4dccd;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.alt .item{background:var(--papel)}
+.item .valor{font-family:'Oswald',sans-serif;font-size:28px;color:var(--tinta)}
+.item p{margin:0;color:var(--mut);font-size:15px}
+.item.destaque{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
+.etq{align-self:flex-start;background:var(--ouro);color:#111;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.galeria{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.foto{aspect-ratio:1;border-radius:10px;background:#2a2a2a;color:#bbb;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;padding:10px;border:2px dashed #555}
+.depo{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+blockquote{margin:0;background:#fff;border-left:5px solid var(--ouro);border-radius:6px;padding:18px}
+blockquote p{margin:0 0 8px}
+blockquote cite{color:var(--mut);font-style:normal;font-size:14px}
+.info{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.horas{width:100%;border-collapse:collapse}
+.horas td{padding:8px 0;border-bottom:1px solid #e4dccd}
+.horas td+td{text-align:right;font-weight:700}
+.mapa{min-height:240px;border-radius:10px;background:#e9e2d4;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:16px;border:2px dashed #cbbfa8}
+.final{background:var(--fundo);color:#fff;text-align:center}
+.final p{color:#cfc8ba;margin:0 auto 24px;max-width:30em}
+footer{background:#000;color:#999;font-size:14px;padding:22px 0;text-align:center}
+.flutua{position:fixed;right:16px;bottom:16px;z-index:9;width:60px;height:60px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.flutua svg{width:32px;height:32px}
+</style>
+</head>
+<body>
+<div class="aviso">Modelo de demonstração da Sala Pixel. Nome, preços, endereço e telefone são exemplos.</div>
+
+<nav><div class="in">
+  <a class="marca" href="#topo"><span class="poste" aria-hidden="true"></span>Barbearia do Bairro</a>
+  <div class="lk"><a href="#servicos">Serviços</a><a href="#trabalhos">Trabalhos</a><a href="#onde">Onde fica</a></div>
+</div></nav>
+
+<header class="hero" id="topo"><div class="in">
+  <h1>Corte em dia,<br>sem fila</h1>
+  <p>Corte, barba e acabamento com hora marcada. Você chega, senta e sai pronto. Agende pelo WhatsApp em menos de um minuto.</p>
+  <div class="cta">
+    <a class="btn zap" data-zap="Olá! Quero agendar um horário." href="#">Agendar pelo WhatsApp</a>
+    <a class="btn vazado" href="#servicos">Ver preços</a>
+  </div>
+  <div class="selos">
+    <div><b>4,9 ★</b>no Google</div>
+    <div><b>+10 anos</b>no bairro</div>
+    <div><b>Pix e cartão</b>sem taxa</div>
+  </div>
+</div></header>
+
+<section id="servicos"><div class="in">
+  <h2>Serviços e preços</h2>
+  <p class="intro">Preço fechado, sem surpresa no caixa. Toque em um serviço para agendar direto.</p>
+  <div class="precos">
+    <div class="item"><h3>Corte</h3><span class="valor">R$ 40</span><p>Máquina e tesoura, lavagem e finalização.</p><a class="btn" data-zap="Olá! Quero agendar um corte." href="#">Agendar</a></div>
+    <div class="item"><h3>Barba</h3><span class="valor">R$ 35</span><p>Toalha quente, navalha e hidratação.</p><a class="btn" data-zap="Olá! Quero agendar a barba." href="#">Agendar</a></div>
+    <div class="item destaque"><span class="etq">Mais pedido</span><h3>Corte + barba</h3><span class="valor">R$ 65</span><p>O combo completo, com desconto.</p><a class="btn" data-zap="Olá! Quero agendar corte + barba." href="#">Agendar</a></div>
+    <div class="item"><h3>Infantil</h3><span class="valor">R$ 30</span><p>Até 10 anos, com paciência e desenho na cadeira.</p><a class="btn" data-zap="Olá! Quero agendar um corte infantil." href="#">Agendar</a></div>
+  </div>
+</div></section>
+
+<section class="alt" id="trabalhos"><div class="in">
+  <h2>Nossos trabalhos</h2>
+  <p class="intro">Troque estes quadros pelas fotos do Instagram da barbearia.</p>
+  <div class="galeria">
+    <div class="foto">Foto 1<br>degradê</div><div class="foto">Foto 2<br>barba</div><div class="foto">Foto 3<br>social</div><div class="foto">Foto 4<br>infantil</div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>Quem corta aqui, volta</h2>
+  <div class="depo">
+    <blockquote><p>"Marco pelo WhatsApp no almoço e às 18h já estou na cadeira. Nunca mais esperei."</p><cite>Cliente de exemplo, avaliação do Google</cite></blockquote>
+    <blockquote><p>"Levo meu filho desde os 3 anos. Atendimento nota dez."</p><cite>Cliente de exemplo, avaliação do Google</cite></blockquote>
+    <blockquote><p>"Melhor degradê da região, e o preço é justo."</p><cite>Cliente de exemplo, avaliação do Google</cite></blockquote>
+  </div>
+</div></section>
+
+<section class="alt" id="onde"><div class="in info">
+  <div>
+    <h2>Onde fica</h2>
+    <p>Rua Exemplo, 123, Centro<br>Sua Cidade, UF</p>
+    <table class="horas"><tbody>
+      <tr><td>Terça a sexta</td><td>9h às 20h</td></tr>
+      <tr><td>Sábado</td><td>8h às 18h</td></tr>
+      <tr><td>Domingo e segunda</td><td>Fechado</td></tr>
+    </tbody></table>
+    <p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Rua%20Exemplo%20123" target="_blank" rel="noopener">Abrir no mapa</a></p>
+  </div>
+  <div class="mapa">Espaço para o mapa do Google<br>(cole aqui o código de incorporação)</div>
+</div></section>
+
+<section class="final"><div class="in">
+  <h2>Bora dar um trato no visual?</h2>
+  <p>Escolha o horário pelo WhatsApp. Respondemos rapidinho.</p>
+  <a class="btn zap" data-zap="Olá! Quero agendar um horário." href="#">Agendar agora</a>
+</div></section>
+
+<footer>Barbearia do Bairro · CNPJ 00.000.000/0001-00 · Página feita pela Sala Pixel</footer>
+
+<a class="flutua" data-zap="Olá! Vim pelo site." href="#" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script>
+// Troque pelo WhatsApp do cliente: 55 + DDD + número, só dígitos.
+var WHATSAPP = '5500000000000';
+document.querySelectorAll('[data-zap]').forEach(function (a) {
+  a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(a.getAttribute('data-zap'));
+  a.target = '_blank';
+  a.rel = 'noopener';
+});
+</script>
+</body>
+</html>
