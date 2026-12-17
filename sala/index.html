@@ -69,6 +69,7 @@ select.lux{min-height:44px;border:2px solid var(--out);border-radius:4px;backgro
 .card .bs{display:flex;gap:4px}
 .ib{min-width:36px;min-height:36px;border:2px solid var(--out);border-radius:4px;background:#fff;color:#1f1b16;cursor:pointer}
 .ib.ok{background:#b8f0b0}.ib.no{background:#ffd0c4}
+a.ib{display:inline-flex;align-items:center;justify-content:center;padding:0 8px;text-decoration:none;font-size:12px;font-weight:700}
 form.add{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--card);border:2px dashed var(--line);border-radius:5px;padding:8px;margin-bottom:10px}
 form.add .ln{display:flex;gap:6px}
 form.add .ln select{flex:1}
@@ -126,7 +127,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 16px 28px;color:#bfe3de;font-siz
     <div class="pbody" id="pb"></div>
   </aside>
 </div>
-<footer><a href="../" style="color:#fff">Voltar ao site</a> · Fase 3: no Claude, o mural mostra as tarefas reais do time e cada agente responde com IA de verdade, seguindo a própria ficha. Fora do Claude, a sala roda em modo local, com tarefas de exemplo.</footer>
+<footer><a href="../" style="color:#fff">Voltar ao site</a> · Fase 4: o mural mostra as tarefas reais do time, direto do GitHub. Cada tarefa nova vira um pedido que o time executa sozinho e entrega para você aprovar.</footer>
 
 <script>
 {
@@ -515,14 +516,15 @@ const agOpts=sel=>AG.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}
 function card(t){
   const a=byId[t.a],i=COLS.findIndex(c=>c[0]===t.c),col=COLS[i][2];
   let bs='';
-  if(t.c==='review')bs=`<button class="ib ok" data-act="aprovar" data-id="${t.id}" title="Aprovar">Aprovar</button><button class="ib no" data-act="ajuste" data-id="${t.id}" title="Pedir ajuste">Ajustar</button>`;
+  if(GH){bs=t.c==='review'?`<a class="ib ok" href="${esc(t.url)}" target="_blank" rel="noopener" title="Ver a entrega e aprovar no GitHub">Ver e aprovar</a>`:`<a class="ib" href="${esc(t.url)}" target="_blank" rel="noopener" title="Abrir no GitHub">#${t.id}</a>`}
+  else if(t.c==='review')bs=`<button class="ib ok" data-act="aprovar" data-id="${t.id}" title="Aprovar">Aprovar</button><button class="ib no" data-act="ajuste" data-id="${t.id}" title="Pedir ajuste">Ajustar</button>`;
   else bs=`${i>0?`<button class="ib" data-act="mv" data-d="-1" data-id="${t.id}" aria-label="Voltar coluna">◀</button>`:''}${i<3?`<button class="ib" data-act="mv" data-d="1" data-id="${t.id}" aria-label="Avançar coluna">▶</button>`:''}`;
-  bs+=`<button class="ib" data-act="del" data-id="${t.id}" aria-label="Apagar tarefa">✕</button>`;
+  if(!GH)bs+=`<button class="ib" data-act="del" data-id="${t.id}" aria-label="Apagar tarefa">✕</button>`;
   return `<div class="card" style="border-left-color:${col}"><div class="t">${esc(t.t)}</div><div class="m"><button class="chip" style="background:${a.shirt};color:${['#2d3142','#6c4ab6','#1d4e89','#2a9d8f'].includes(a.shirt)?'#fff':'#1f1b16'};cursor:pointer" data-act="open" data-id="${a.id}">${esc(a.nome)}</button><span class="bs">${bs}</span></div></div>`;
 }
 function vMural(){
-  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':DB?'Mural ao vivo: mostra o trabalho real do time e fica salvo para todo mundo que abre a sala.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
-  <form class="add" id="fAdd"><input type="text" id="nt" placeholder="Nova tarefa (ex.: criar a página inicial)" maxlength="80" required aria-label="Nova tarefa"><div class="ln"><select class="f" id="na" aria-label="Responsável">${agOpts('diretor')}</select><button class="btn sm" type="submit">Adicionar</button></div></form>
+  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':GH?'Mural ao vivo do GitHub: cada tarefa nova vira um pedido que o time executa sozinho. Quando a entrega estiver pronta, ela vai para Em revisão e você aprova no GitHub.':DB?'Mural ao vivo: mostra o trabalho real do time e fica salvo para todo mundo que abre a sala.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
+  <form class="add" id="fAdd"><input type="text" id="nt" placeholder="Nova tarefa (ex.: criar a página inicial)" maxlength="80" required aria-label="Nova tarefa"><div class="ln"><select class="f" id="na" aria-label="Responsável">${agOpts('diretor')}</select><button class="btn sm" type="submit">${GH?'Pedir ao time':'Adicionar'}</button></div>${GH?'<textarea class="f" id="nd" rows="2" maxlength="1500" placeholder="Detalhes (opcional): o que você espera receber" aria-label="Detalhes da tarefa" style="width:100%;margin-top:6px"></textarea>':''}</form>
   ${COLS.map(([k,l])=>{const ts=S.tasks.filter(t=>t.c===k);return `<div class="col"><h3><span>${l}</span><span class="mut">${ts.length}</span></h3>${ts.map(card).join('')||'<p class="mut">Nada aqui.</p>'}</div>`}).join('')}`;
 }
 function vFicha(){
@@ -561,12 +563,46 @@ function renderPanel(){
   const m=document.getElementById('msgs');if(m)m.scrollIntoView({block:'end'});
 }
 function changed(){save();refreshAll();renderPanel()}
-let DB=null,SAMPLE=null,dbNote='',LOADING=false;
+let DB=null,SAMPLE=null,dbNote='',LOADING=false,GH=false;
+const REPO='sadalls/salapixel',GHAPI='https://api.github.com/repos/'+REPO+'/issues?state=all&labels=sala&per_page=100&sort=created&direction=asc';
+let ghTag='',ghTimer=0;
+function ghCol(i){const L=i.labels.map(l=>l.name);if(i.state==='closed')return 'done';if(L.includes('para-aprovar'))return 'review';if(L.includes('fazendo'))return 'doing';return 'todo'}
+function ghAg(i){const l=i.labels.map(l=>l.name).find(n=>n.startsWith('agente:'));const id=l&&l.slice(7);return byId[id]?id:'diretor'}
+async function ghLoad(first){
+  if(document.hidden&&!first)return;
+  try{
+    const r=await fetch(GHAPI,{headers:ghTag?{'If-None-Match':ghTag,Accept:'application/vnd.github+json'}:{Accept:'application/vnd.github+json'}});
+    if(r.status===304){if(dbNote){dbNote='';renderPanel()}return}
+    if(!r.ok)throw new Error(r.status===403||r.status===429?'limite':'http '+r.status);
+    ghTag=r.headers.get('ETag')||'';
+    const js=await r.json();
+    const prev=new Map(S.tasks.map(t=>[t.id,t.c]));
+    S.tasks=js.filter(i=>!i.pull_request&&!(i.state==='closed'&&i.state_reason==='not_planned')).map(i=>({id:i.number,t:i.title,a:ghAg(i),c:ghCol(i),url:i.html_url}));
+    if(!first)for(const t of S.tasks)if(t.c==='done'&&prev.has(t.id)&&prev.get(t.id)!=='done')celebrate(t);
+    GH=true;LOADING=false;dbNote='';refreshAll();safeRender();
+  }catch(e){
+    if(first){GH=false;LOADING=false;S.tasks=GHLOCAL;dbNote='Não consegui ler o mural do GitHub agora, mostrando o modo local.';refreshAll();renderPanel()}
+    else{dbNote=String(e.message)==='limite'?'O GitHub pediu uma pausa; o mural volta a atualizar em alguns minutos.':'Sem conexão com o GitHub; tentando de novo.';safeRender()}
+  }
+}
+let GHLOCAL=[];
+function initGH(){
+  GHLOCAL=S.tasks;LOADING=true;S.tasks=[];refreshAll();renderPanel();
+  ghLoad(true).then(()=>{if(GH){clearInterval(ghTimer);ghTimer=setInterval(()=>ghLoad(false),60000)}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GH)ghLoad(false)});
+}
+function openIssue(t,a,det){
+  const ag=byId[a];
+  const body='Pedido feito na sala para **'+ag.nome+'**.\n\n'+(det?det.trim()+'\n\n':'')+'Descreva aqui o que você espera receber, se quiser. Quando confirmar, o time começa a trabalhar sozinho e devolve um PR para você aprovar.';
+  const u='https://github.com/'+REPO+'/issues/new?'+new URLSearchParams({title:t,body,labels:'sala,executar,agente:'+a}).toString();
+  window.open(u,'_blank','noopener');
+  dbNote='Abri o pedido no GitHub numa nova aba. Confirme lá em "Create" e ele aparece aqui em até 1 minuto.';renderPanel();
+}
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function dbDo(f){try{await f()}catch(e){dbNote='Não consegui salvar no mural ('+(e&&e.code||'erro')+').';renderPanel()}}
-function addTask(t,a){t=String(t).trim().slice(0,80);if(!t||!byId[a])return;if(DB){const id=newId();dbDo(()=>DB.doc('tasks/'+id).set({t,a,c:'todo',ord:Date.now()}))}else{S.tasks.push({id:S.nid++,t,a,c:'todo'});changed()}}
-function setCol(task,c){if(c==='done')celebrate(task);if(DB)dbDo(()=>DB.doc('tasks/'+task.id).update({c}));else{task.c=c;changed()}}
-function delTask(task){if(DB)dbDo(()=>DB.doc('tasks/'+task.id).delete());else{S.tasks=S.tasks.filter(x=>x!==task);changed()}}
+function addTask(t,a,det){t=String(t).trim().slice(0,80);if(!t||!byId[a])return;if(GH){openIssue(t,a,det);return}if(DB){const id=newId();dbDo(()=>DB.doc('tasks/'+id).set({t,a,c:'todo',ord:Date.now()}))}else{S.tasks.push({id:S.nid++,t,a,c:'todo'});changed()}}
+function setCol(task,c){if(GH)return;if(c==='done')celebrate(task);if(DB)dbDo(()=>DB.doc('tasks/'+task.id).update({c}));else{task.c=c;changed()}}
+function delTask(task){if(GH)return;if(DB)dbDo(()=>DB.doc('tasks/'+task.id).delete());else{S.tasks=S.tasks.filter(x=>x!==task);changed()}}
 function safeRender(){const f=document.activeElement;if(f&&pb.contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.value)return;renderPanel()}
 function updLast(text){const els=pb.querySelectorAll('.msg');if(els.length)els[els.length-1].textContent=text}
 async function askAgent(a,L){
@@ -581,7 +617,7 @@ async function askAgent(a,L){
   if(L.length>40)L.splice(0,L.length-40);save();renderPanel();
 }
 async function initCaps(){
-  const use=window.claude?.use;if(!use)return;
+  const use=window.claude?.use;if(!use){initGH();return}
   use('sample').then(x=>{SAMPLE=x;if(S.view==='chat')safeRender()},()=>{});
   const local=S.tasks;LOADING=true;S.tasks=[];refreshAll();renderPanel();
   let db=null;try{db=await use('db')}catch(e){}
@@ -609,7 +645,7 @@ pb.addEventListener('click',e=>{
 });
 pb.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='fAdd'){const v=document.getElementById('nt').value.trim();if(!v)return;addTask(v,document.getElementById('na').value)}
+  if(f.id==='fAdd'){const v=document.getElementById('nt').value.trim();if(!v)return;const nd=document.getElementById('nd');addTask(v,document.getElementById('na').value,nd&&nd.value)}
   if(f.id==='fAddA'){const v=document.getElementById('nta').value.trim();if(!v)return;addTask(v,S.sel)}
   if(f.id==='fReun'){const m=[...f.querySelectorAll('input[name=m]:checked')].map(c=>c.value);if(!m.length)return;S.meet={on:true,topic:document.getElementById('rt').value.trim()||'Reunião',m};changed()}
   if(f.id==='fChat'){
@@ -618,7 +654,7 @@ pb.addEventListener('submit',e=>{
     if(SAMPLE){askAgent(a,L);return}
     let r;const lo=v.toLowerCase();
     const mt=v.match(/^tarefa\s*:\s*(.+)/i);
-    if(mt){addTask(mt[1],a.id);r='Coloquei no mural, na coluna A fazer: “'+mt[1].slice(0,80)+'”.';refreshAll()}
+    if(mt){addTask(mt[1],a.id);r=GH?'Abri o pedido no GitHub numa nova aba: “'+mt[1].slice(0,80)+'”. É só confirmar lá que eu começo.':'Coloquei no mural, na coluna A fazer: “'+mt[1].slice(0,80)+'”.';refreshAll()}
     else if(/status|fazendo|andamento|tarefa|como (está|ta|tá)/.test(lo)){const t=curTask(a.id);r=t?'Agora estou com “'+t.t+'” ('+COLS.find(c=>c[0]===t.c)[1].toLowerCase()+').':'Estou sem tarefa. Quer me passar alguma?'}
     else if(/^(oi|olá|ola|e a[ií]|eai|bom dia|boa tarde|boa noite|fala)/.test(lo))r=a.oi;
     else r=a.id==='diretor'?'Anotado. Vou quebrar isso em tarefas e distribuir pro time. Se quiser já registrar, escreva “tarefa: ...”.':'Anotado! Vou alinhar com o Diretor. Se quiser registrar no mural, escreva “tarefa: ...”.';
