@@ -522,10 +522,10 @@ function card(t){
   else bs=`${i>0?`<button class="ib" data-act="mv" data-d="-1" data-id="${t.id}" aria-label="Voltar coluna">◀</button>`:''}${i<3?`<button class="ib" data-act="mv" data-d="1" data-id="${t.id}" aria-label="Avançar coluna">▶</button>`:''}`;
   if(!GH&&!t.gh&&t.c==='todo'&&DB)bs=`<a class="ib ok" href="${esc(issueUrl(t.t,t.a))}" target="_blank" rel="noopener" title="Pedir ao time que execute esta tarefa (abre no GitHub)">Executar</a>`+bs;
   if(!GH&&!t.gh)bs+=`<button class="ib" data-act="del" data-id="${t.id}" aria-label="Apagar tarefa">✕</button>`;
-  return `<div class="card" style="border-left-color:${col}"><div class="t">${esc(t.t)}</div><div class="m"><button class="chip" style="background:${a.shirt};color:${['#2d3142','#6c4ab6','#1d4e89','#2a9d8f'].includes(a.shirt)?'#fff':'#1f1b16'};cursor:pointer" data-act="open" data-id="${a.id}">${esc(a.nome)}</button><span class="bs">${bs}</span></div></div>`;
+  return `<div class="card" style="border-left-color:${col}"><div class="t">${esc(t.t)}</div>${t.p?`<div class="mut" style="font-size:12px;margin:2px 0 4px">Parte do pedido #${esc(t.p)}</div>`:''}<div class="m"><button class="chip" style="background:${a.shirt};color:${['#2d3142','#6c4ab6','#1d4e89','#2a9d8f'].includes(a.shirt)?'#fff':'#1f1b16'};cursor:pointer" data-act="open" data-id="${a.id}">${esc(a.nome)}</button><span class="bs">${bs}</span></div></div>`;
 }
 function vMural(){
-  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':GH?'Mural ao vivo do GitHub: cada tarefa nova vira um pedido que o time executa sozinho. Quando a entrega estiver pronta, ela vai para Em revisão e você aprova no GitHub.':DB?'Mural ao vivo. Para o time fazer de verdade, clique em Executar no cartão: o pedido abre no GitHub, você confirma e o cartão anda sozinho até Em revisão.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
+  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':GH?'Mural ao vivo do GitHub. Mande o pedido para o Diretor e ele divide entre as áreas certas; cada agente pode repassar o que não for dele, e o QA revisa tudo antes de chegar a você. Você aprova no GitHub.':DB?'Mural ao vivo. Para o time fazer de verdade, clique em Executar no cartão: o pedido abre no GitHub e você confirma. Mandou para o Diretor? Ele divide entre as áreas, o QA revisa e os cartões andam sozinhos até Em revisão.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
   <form class="add" id="fAdd"><input type="text" id="nt" placeholder="Nova tarefa (ex.: criar a página inicial)" maxlength="80" required aria-label="Nova tarefa"><div class="ln"><select class="f" id="na" aria-label="Responsável">${agOpts('diretor')}</select><button class="btn sm" type="submit">${GH?'Pedir ao time':'Adicionar'}</button></div>${GH?'<textarea class="f" id="nd" rows="2" maxlength="1500" placeholder="Detalhes (opcional): o que você espera receber" aria-label="Detalhes da tarefa" style="width:100%;margin-top:6px"></textarea>':''}</form>
   ${COLS.map(([k,l])=>{const ts=S.tasks.filter(t=>t.c===k);return `<div class="col"><h3><span>${l}</span><span class="mut">${ts.length}</span></h3>${ts.map(card).join('')||'<p class="mut">Nada aqui.</p>'}</div>`}).join('')}`;
 }
@@ -568,7 +568,7 @@ function changed(){save();refreshAll();renderPanel()}
 let DB=null,SAMPLE=null,dbNote='',LOADING=false,GH=false;
 const REPO='sadalls/salapixel',GHAPI='https://api.github.com/repos/'+REPO+'/issues?state=all&labels=sala&per_page=100&sort=created&direction=asc';
 let ghTag='',ghTimer=0;
-function ghCol(i){const L=i.labels.map(l=>l.name);if(i.state==='closed')return 'done';if(L.includes('para-aprovar'))return 'review';if(L.includes('fazendo'))return 'doing';return 'todo'}
+function ghCol(i){const L=i.labels.map(l=>l.name);if(i.state==='closed')return 'done';if(L.includes('para-aprovar'))return 'review';if(L.includes('fazendo')||L.includes('planejado'))return 'doing';return 'todo'}
 function ghAg(i){const l=i.labels.map(l=>l.name).find(n=>n.startsWith('agente:'));const id=l&&l.slice(7);return byId[id]?id:'diretor'}
 async function ghLoad(first){
   if(document.hidden&&!first)return;
@@ -579,7 +579,7 @@ async function ghLoad(first){
     ghTag=r.headers.get('ETag')||'';
     const js=await r.json();
     const prev=new Map(S.tasks.map(t=>[t.id,t.c]));
-    S.tasks=js.filter(i=>!i.pull_request&&!(i.state==='closed'&&i.state_reason==='not_planned')).map(i=>({id:i.number,t:i.title,a:ghAg(i),c:ghCol(i),url:i.html_url}));
+    S.tasks=js.filter(i=>!i.pull_request&&!(i.state==='closed'&&i.state_reason==='not_planned')).map(i=>({id:i.number,t:i.title,a:ghAg(i),c:ghCol(i),url:i.html_url,p:+(((i.body||'').match(/Parte de #(\d+)/)||[])[1]||0)}));
     if(!first)for(const t of S.tasks)if(t.c==='done'&&prev.has(t.id)&&prev.get(t.id)!=='done')celebrate(t);
     GH=true;LOADING=false;dbNote='';refreshAll();safeRender();
   }catch(e){
