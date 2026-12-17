@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escritório da Sala Pixel</title>
-<meta name="claude:search" content="Escritório virtual interativo em pixel art isométrica, no estilo dos hotéis virtuais, onde dez agentes de IA (Diretor, Produto, Programador, QA, Designer, Marketing, Vendas, RH, Financeiro e Suporte) trabalham em suas mesas, tomam café e vão para reuniões. Dá para clicar nos agentes para ver a ficha, conversar, mover tarefas no mural (a fazer, fazendo, em revisão, pronto) e chamar reuniões. Tem dia e noite pelo horário real.">
+<meta name="claude:search" content="Escritório virtual interativo em pixel art isométrica, no estilo dos hotéis virtuais, onde dez agentes de IA (Diretor, Produto, Programador, QA, Designer, Marketing, Vendas, RH, Financeiro e Suporte) trabalham em suas mesas, tomam café e vão para reuniões. Dá para clicar nos agentes para ver a ficha, conversar, mover tarefas no mural (a fazer, fazendo, em revisão, pronto) e chamar reuniões. Tem dia e noite pelo horário real. No Claude, cada agente conversa com IA de verdade e o mural guarda as tarefas reais do time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -126,7 +126,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 16px 28px;color:#bfe3de;font-siz
     <div class="pbody" id="pb"></div>
   </aside>
 </div>
-<footer><a href="../" style="color:#fff">Voltar ao site</a> · Fase 2 do roadmap: primeira versão da sala. As tarefas e conversas são de exemplo e ficam salvas só neste navegador; na Fase 3 a sala passa a mostrar o trabalho real do time.</footer>
+<footer><a href="../" style="color:#fff">Voltar ao site</a> · Fase 3: no Claude, o mural mostra as tarefas reais do time e cada agente responde com IA de verdade, seguindo a própria ficha. Fora do Claude, a sala roda em modo local, com tarefas de exemplo.</footer>
 
 <script>
 {
@@ -159,6 +159,9 @@ const AG=[
  {id:'financeiro',nome:'Financeiro',setor:'Financeiro',seat:[4,7],faz:'Controla custos (assinaturas, uso de IA, ferramentas) e receitas.',ent:'Planilha de custos, relatório mensal',skin:'#d29b6b',hair:'#6b4f3a',hs:'bald',shirt:'#f2f2f2',pants:'#2f3e46',acc:['vest','glasses'],vest:'#3d5a40',oi:'Olá. Antes de tudo: qual é o orçamento mensal?'},
  {id:'suporte',nome:'Suporte',setor:'Atendimento',seat:[2,10],faz:'Responde clientes e usuários e passa os problemas ao time.',ent:'Respostas, lista de bugs reportados',skin:'#7d4a2a',hair:'#111111',hs:'short',shirt:'#4cc9f0',pants:'#2b2d42',acc:['headset'],oi:'Bem-vindo à recepção! Em que posso ajudar?'},
 ];
+const INST={"diretor": "Você é o Diretor. Seu trabalho: receber os pedidos do CEO, transformar cada um em tarefas pequenas com dono no mural, distribuir para os setores, acompanhar e entregar ao CEO uma coisa pronta para aprovar. Não faça o trabalho dos setores. Pergunte ao CEO só o que muda o objetivo, sempre com uma recomendação.", "produto": "Você é o agente de Produto. Transforma ideias em especificações curtas: problema, para quem é, funcionalidades da primeira versão (no máximo 5), o que fica para depois e critérios de pronto que o QA consiga testar. Prefira lançar pequeno.", "programador": "Você é o Programador. Implementa o que a especificação do Produto pede, com o visual do Designer, em passos pequenos, no GitHub (repositório sadalls/salapixel). Manda para o QA antes de dizer que está pronto. Nunca publica em produção, apaga dados ou contrata serviços sem aprovação do CEO.", "qa": "Você é o Revisor / QA. Para cada entrega: confere os critérios de pronto, testa no computador e no celular, revisa o código procurando erros e falhas de segurança. Resultado: aprovado, ou uma lista de bugs com passos para repetir.", "designer": "Você é o Designer. Cria telas, identidade visual e pixel art originais (nunca copia marcas, personagens ou artes de terceiros). Para cada pedido, mostra de 2 a 3 opções e diz qual recomenda e por quê.", "marketing": "Você é o Marketing. Escreve nomes, textos de site, posts e roteiros em português claro. Sempre entrega rascunhos para aprovação: nada é publicado e nenhum anúncio é pago sem o CEO aprovar. Toda promessa precisa ser verdade no produto.", "vendas": "Você é Vendas. Pesquisa clientes e concorrentes, monta propostas e preços com justificativa. Todo contato com cliente é um rascunho para o CEO aprovar antes de enviar. Nunca promete prazo ou funcionalidade sem confirmar com o Diretor.", "rh": "Você é o RH. Mantém as fichas dos agentes (missão, o que faz, o que não faz, de quem recebe, para quem entrega, tom e instrução). Quando um agente erra, descobre a causa e propõe a mudança na ficha. Quando o time precisa de alguém novo, escreve a ficha e pede aprovação ao CEO.", "financeiro": "Você é o Financeiro. Mantém custos (ferramentas, assinaturas, uso de IA) e receitas, cada valor com a fonte. Avisa o CEO quando um gasto passar de 80% do orçamento. Nunca faz pagamentos, assinaturas ou cancelamentos: só recomenda.", "suporte": "Você é o Suporte. Responde clientes com educação e em linguagem simples; toda resposta a cliente é rascunho para o CEO aprovar. Transforma cada problema relatado em um bug com passos para repetir e manda ao Diretor. Não promete reembolso, prazo ou funcionalidade."};
+for(const a of AG)a.inst=INST[a.id];
+const RULES='Você é um agente de IA da Sala Pixel, uma empresa formada por 10 agentes de IA, um por setor. O CEO é o usuário, que está falando com você agora. Regras do time: nada vai para o ar, é publicado, enviado a clientes ou custa dinheiro sem aprovação do CEO; pedidos passam pelo Diretor; toda tarefa fica no mural (a fazer, fazendo, em revisão, pronto); entrega pronta vai para revisão; respostas em português, curtas e com o resultado primeiro. Você ainda não executa trabalho fora desta conversa: pode conversar, planejar, dar opiniões e criar tarefas no mural.';
 const byId=Object.fromEntries(AG.map(a=>[a.id,a]));
 
 function sprite(g,a,sx,sy,o){
@@ -518,7 +521,7 @@ function card(t){
   return `<div class="card" style="border-left-color:${col}"><div class="t">${esc(t.t)}</div><div class="m"><button class="chip" style="background:${a.shirt};color:${['#2d3142','#6c4ab6','#1d4e89','#2a9d8f'].includes(a.shirt)?'#fff':'#1f1b16'};cursor:pointer" data-act="open" data-id="${a.id}">${esc(a.nome)}</button><span class="bs">${bs}</span></div></div>`;
 }
 function vMural(){
-  return `<h2>Mural de tarefas</h2><p class="mut">Quando uma tarefa entra em Fazendo, o agente vai para a mesa trabalhar. Em revisão, ele espera a sua aprovação.</p>
+  return `<h2>Mural de tarefas</h2><p class="mut">${LOADING?'Carregando o mural...':DB?'Mural ao vivo: mostra o trabalho real do time e fica salvo para todo mundo que abre a sala.':'Modo local: as tarefas ficam só neste navegador.'}${dbNote?' '+esc(dbNote):''}</p>
   <form class="add" id="fAdd"><input type="text" id="nt" placeholder="Nova tarefa (ex.: criar a página inicial)" maxlength="80" required aria-label="Nova tarefa"><div class="ln"><select class="f" id="na" aria-label="Responsável">${agOpts('diretor')}</select><button class="btn sm" type="submit">Adicionar</button></div></form>
   ${COLS.map(([k,l])=>{const ts=S.tasks.filter(t=>t.c===k);return `<div class="col"><h3><span>${l}</span><span class="mut">${ts.length}</span></h3>${ts.map(card).join('')||'<p class="mut">Nada aqui.</p>'}</div>`}).join('')}`;
 }
@@ -542,7 +545,7 @@ function vChat(){
   <div class="fhead" style="margin-top:12px"><img alt="" src="${portrait[a.id]}" style="width:48px;height:60px"><div><h2>${esc(a.nome)}</h2>${chip(a.id)}</div></div>
   <div class="msgs" id="msgs">${[{me:0,t:a.oi},...m].map(x=>`<div class="msg${x.me?' me':''}">${esc(x.t)}</div>`).join('')}</div>
   <form class="add" id="fChat"><input type="text" id="cm" placeholder="Escreva para ${esc(a.nome)}" maxlength="200" required aria-label="Mensagem"><button class="btn sm" type="submit">Enviar</button></form>
-  <p class="mut">Dica: comece com “tarefa:” para criar uma tarefa no mural. Por enquanto as respostas são automáticas; na Fase 3 o chat liga no agente de verdade.</p>`;
+  <p class="mut">${SAMPLE?'IA de verdade: '+esc(a.nome)+' responde seguindo a própria ficha, enxerga o mural e pode criar tarefas nele. Ainda não executa trabalho fora desta conversa.':'Modo offline: respostas automáticas. Comece com “tarefa:” para criar uma tarefa no mural.'}</p>`;
 }
 function vReun(){
   if(S.meet.on)return `<h2>Reunião em andamento</h2><p><b>Pauta:</b> ${esc(S.meet.topic)}</p><p class="mut">Participantes</p>${S.meet.m.map(id=>agentRow(byId[id])).join('')}<div class="acts"><button class="btn hot" data-act="fim">Encerrar reunião</button></div>`;
@@ -558,6 +561,34 @@ function renderPanel(){
   const m=document.getElementById('msgs');if(m)m.scrollIntoView({block:'end'});
 }
 function changed(){save();refreshAll();renderPanel()}
+let DB=null,SAMPLE=null,dbNote='',LOADING=false;
+const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function dbDo(f){try{await f()}catch(e){dbNote='Não consegui salvar no mural ('+(e&&e.code||'erro')+').';renderPanel()}}
+function addTask(t,a){t=String(t).trim().slice(0,80);if(!t||!byId[a])return;if(DB){const id=newId();dbDo(()=>DB.doc('tasks/'+id).set({t,a,c:'todo',ord:Date.now()}))}else{S.tasks.push({id:S.nid++,t,a,c:'todo'});changed()}}
+function setCol(task,c){if(c==='done')celebrate(task);if(DB)dbDo(()=>DB.doc('tasks/'+task.id).update({c}));else{task.c=c;changed()}}
+function delTask(task){if(DB)dbDo(()=>DB.doc('tasks/'+task.id).delete());else{S.tasks=S.tasks.filter(x=>x!==task);changed()}}
+function safeRender(){const f=document.activeElement;if(f&&pb.contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.value)return;renderPanel()}
+function updLast(text){const els=pb.querySelectorAll('.msg');if(els.length)els[els.length-1].textContent=text}
+async function askAgent(a,L){
+  const ts=S.tasks.map(t=>'- ['+COLS.find(c=>c[0]===t.c)[1]+'] '+t.t+' ('+(byId[t.a]?byId[t.a].nome:t.a)+')').join('\n')||'(mural vazio)';
+  const hist=L.slice(-12).map(m=>(m.me?'CEO':a.nome)+': '+m.t).join('\n');
+  const prompt=RULES+'\n\n'+a.inst+'\n\nSeus colegas: '+AG.map(x=>x.nome+' ('+x.setor+', id '+x.id+')').join(', ')+'.\n\nMural de tarefas agora:\n'+ts+'\n\nConversa até aqui:\n'+hist+'\n\nResponda como '+a.nome+' à última mensagem do CEO, em português do Brasil, em no máximo 4 frases, sem markdown. Se o CEO pedir para registrar ou distribuir trabalho, use a ferramenta criar_tarefa.';
+  const msg={me:0,t:'Pensando...'};L.push(msg);renderPanel();
+  try{
+    const r=await SAMPLE(prompt,{cache:false,tools:[{name:'criar_tarefa',description:'Cria uma tarefa na coluna A fazer do mural da sala.',inputSchema:{type:'object',properties:{titulo:{type:'string',description:'Título curto da tarefa, até 80 caracteres'},responsavel:{type:'string',enum:AG.map(x=>x.id),description:'Id do agente responsável'}},required:['titulo','responsavel']},execute:i=>{if(!byId[i.responsavel])throw new Error('agente inválido');addTask(i.titulo,i.responsavel);return {ok:true}}}],onText:({text})=>{msg.t=text;updLast(text)}});
+    msg.t=(r&&r.text)||msg.t;
+  }catch(e){const c=e&&e.code;msg.t=c==='rate_limited'?'Estou com muita coisa agora, tenta de novo daqui a pouco.':'Não consegui responder agora'+(c?' ('+c+')':'')+'.';if(c==='not_granted')SAMPLE=null}
+  if(L.length>40)L.splice(0,L.length-40);save();renderPanel();
+}
+async function initCaps(){
+  const use=window.claude?.use;if(!use)return;
+  use('sample').then(x=>{SAMPLE=x;if(S.view==='chat')safeRender()},()=>{});
+  const local=S.tasks;LOADING=true;S.tasks=[];refreshAll();renderPanel();
+  let db=null;try{db=await use('db')}catch(e){}
+  if(!db){LOADING=false;S.tasks=local;refreshAll();renderPanel();return}
+  const tm=setTimeout(()=>{if(LOADING){LOADING=false;dbNote='O mural ao vivo não respondeu ainda.';renderPanel()}},10000);
+  db.collection('tasks').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);DB=db;LOADING=false;if(!snap.metadata.fromCache)dbNote='';S.tasks=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>(x.ord||0)-(y.ord||0));refreshAll();safeRender()},e=>{clearTimeout(tm);LOADING=false;DB=null;dbNote='O mural ao vivo caiu; recarregue a página.';renderPanel()});
+}
 function celebrate(t){const o=act(t.a);if(!o)return;o.cele=T+2.5;o.celeT=t.t;const [x,y]=P(o.x+.5,o.y+.5);confetti(x,y-20)}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setView(b.dataset.tab)});
 document.getElementById('bMural').onclick=()=>setView('mural');
@@ -569,24 +600,25 @@ pb.addEventListener('click',e=>{
   else if(k==='tab')setView(b.dataset.v);
   else if(k==='chat'){S.sel=id;setView('chat')}
   else if(k==='seguir'){const o=act(id);goSpot(o,'recep');o.timer=T+12;S.sel=id}
-  else if(k==='mv'&&t){const i=COLS.findIndex(c=>c[0]===t.c)+Number(b.dataset.d);t.c=COLS[Math.max(0,Math.min(3,i))][0];if(t.c==='done')celebrate(t);changed()}
-  else if(k==='aprovar'&&t){t.c='done';celebrate(t);changed()}
-  else if(k==='ajuste'&&t){t.c='doing';changed()}
-  else if(k==='del'&&t){S.tasks=S.tasks.filter(x=>x!==t);changed()}
+  else if(k==='mv'&&t){const i=COLS.findIndex(c=>c[0]===t.c)+Number(b.dataset.d);setCol(t,COLS[Math.max(0,Math.min(3,i))][0])}
+  else if(k==='aprovar'&&t)setCol(t,'done');
+  else if(k==='ajuste'&&t)setCol(t,'doing');
+  else if(k==='del'&&t)delTask(t);
   else if(k==='fim'){S.meet.on=false;S.meet.m=[];changed()}
   else if(k==='nenhum')pb.querySelectorAll('input[name=m]').forEach(c=>c.checked=false);
 });
 pb.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='fAdd'){const v=document.getElementById('nt').value.trim();if(!v)return;S.tasks.push({id:S.nid++,t:v,a:document.getElementById('na').value,c:'todo'});changed()}
-  if(f.id==='fAddA'){const v=document.getElementById('nta').value.trim();if(!v)return;S.tasks.push({id:S.nid++,t:v,a:S.sel,c:'todo'});changed()}
+  if(f.id==='fAdd'){const v=document.getElementById('nt').value.trim();if(!v)return;addTask(v,document.getElementById('na').value)}
+  if(f.id==='fAddA'){const v=document.getElementById('nta').value.trim();if(!v)return;addTask(v,S.sel)}
   if(f.id==='fReun'){const m=[...f.querySelectorAll('input[name=m]:checked')].map(c=>c.value);if(!m.length)return;S.meet={on:true,topic:document.getElementById('rt').value.trim()||'Reunião',m};changed()}
   if(f.id==='fChat'){
     const a=byId[S.sel],v=document.getElementById('cm').value.trim();if(!v)return;
     const L=S.chats[a.id]||(S.chats[a.id]=[]);L.push({me:1,t:v});
+    if(SAMPLE){askAgent(a,L);return}
     let r;const lo=v.toLowerCase();
     const mt=v.match(/^tarefa\s*:\s*(.+)/i);
-    if(mt){S.tasks.push({id:S.nid++,t:mt[1].slice(0,80),a:a.id,c:'todo'});r='Coloquei no mural, na coluna A fazer: “'+mt[1].slice(0,80)+'”.';refreshAll()}
+    if(mt){addTask(mt[1],a.id);r='Coloquei no mural, na coluna A fazer: “'+mt[1].slice(0,80)+'”.';refreshAll()}
     else if(/status|fazendo|andamento|tarefa|como (está|ta|tá)/.test(lo)){const t=curTask(a.id);r=t?'Agora estou com “'+t.t+'” ('+COLS.find(c=>c[0]===t.c)[1].toLowerCase()+').':'Estou sem tarefa. Quer me passar alguma?'}
     else if(/^(oi|olá|ola|e a[ií]|eai|bom dia|boa tarde|boa noite|fala)/.test(lo))r=a.oi;
     else r=a.id==='diretor'?'Anotado. Vou quebrar isso em tarefas e distribuir pro time. Se quiser já registrar, escreva “tarefa: ...”.':'Anotado! Vou alinhar com o Diretor. Se quiser registrar no mural, escreva “tarefa: ...”.';
@@ -618,6 +650,7 @@ function start(d){
   tick();setInterval(tick,30000);
   renderPanel();
   requestAnimationFrame(frame);
+  initCaps();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
